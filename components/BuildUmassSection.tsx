@@ -32,7 +32,7 @@ export default function BuildUmassSection() {
   return (
     <section
       ref={section}
-      className="relative isolate min-h-svh overflow-hidden pb-[48svh] sm:pb-[34svh]"
+      className="relative isolate min-h-dvh overflow-hidden pb-[48svh] sm:pb-[34svh]"
       style={{ ["--pole-x" as string]: "clamp(28px, 14%, 190px)" }}
     >
       <DuskScene lit={lit} />
@@ -72,7 +72,7 @@ export default function BuildUmassSection() {
               onMouseLeave={() => setLit(false)}
               onFocus={() => setLit(true)}
               onBlur={() => setLit(false)}
-              className="pixel-box rise p-5 sm:p-8"
+              className="page-card pixel-box rise p-5 sm:p-8"
             >
               <p
                 className="font-pixel text-[0.6rem] tracking-wide text-[#ffc15a]"
@@ -95,7 +95,7 @@ export default function BuildUmassSection() {
 
               <div className="mt-7">
                 <h3 className="font-pixel text-[0.6rem] text-[#6fd8e8]">HSF PROJECT</h3>
-                <p className="mt-3 text-[1.15rem] leading-relaxed text-[#f3ecff]">
+                <p className="mt-3 page-body text-[1.15rem] leading-relaxed text-[#f3ecff]">
                   A platform for the Human Service Forum that connects nonprofits with
                   volunteers who have technical skills.
                 </p>
@@ -115,7 +115,7 @@ export default function BuildUmassSection() {
                   {BUILT.map((b, i) => (
                     <li
                       key={b}
-                      className="rise flex gap-3 text-[1.1rem] leading-relaxed text-[#f3ecff]"
+                      className="page-body rise flex gap-3 text-[1.1rem] leading-relaxed text-[#f3ecff]"
                       style={{ animationDelay: `${0.35 + i * 0.12}s` }}
                     >
                       <span className="pixel-bullet" aria-hidden />

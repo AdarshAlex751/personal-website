@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { BOY_H, BOY_SCALE, BOY_W, renderBoy } from "@/lib/boy";
+import { BOY_H, BOY_W, renderBoy } from "@/lib/boy";
 
 /** The boy sprite, drawn on its own crisp canvas (1 sprite pixel = 2 css pixels). */
-export default function BoyCanvas({ left, top }: { left: number; top: number }) {
+export default function BoyCanvas({ left, top, scale }: { left: number; top: number; scale: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -50,7 +50,7 @@ export default function BoyCanvas({ left, top }: { left: number; top: number }) 
       height={BOY_H}
       aria-hidden="true"
       className="pointer-events-none absolute z-[5]"
-      style={{ left, top, width: BOY_W * BOY_SCALE, height: BOY_H * BOY_SCALE, imageRendering: "pixelated" }}
+      style={{ left, top, width: BOY_W * scale, height: BOY_H * scale, imageRendering: "pixelated" }}
     />
   );
 }

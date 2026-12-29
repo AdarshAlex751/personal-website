@@ -181,7 +181,7 @@ export const engineer = (
 
 /** Where the focal artwork sits: right side on wide screens, bottom on phones. */
 export function focalOrigin(w: number, h: number, cw: number, Lw: number, Lh: number) {
-  if (cw >= 760) {
+  if (cw >= 1024) {
     const ox = Math.max(Math.round(w * 0.42), Math.round(w * 0.7 - Lw / 2));
     return { ox: Math.min(ox, w - Lw - 4), oy: Math.round(h * 0.5 - Lh / 2) + 8 };
   }

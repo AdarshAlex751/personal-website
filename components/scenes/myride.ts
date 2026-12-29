@@ -5,7 +5,7 @@ import type { Painter } from "../SceneCanvas";
 /** MyRide: a synthwave hillside; a hatchback faces a city while a model path ribbon streams ahead of it. */
 export const paintMyRide: Painter = (w, h, cw) => {
   const rnd = mulberry32(404);
-  const wide = cw >= 760;
+  const wide = cw >= 1024;
   const hy = Math.round(h * 0.52); // horizon
   const vx = wide ? Math.round(w * 0.64) : Math.round(w * 0.5); // vanishing point
   const bg = mk(w, h);

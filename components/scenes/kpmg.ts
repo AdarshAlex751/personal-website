@@ -8,7 +8,7 @@ const TEAL = "#2a8a9a";
 export const paintKpmg: Painter = (w, h, cw) => {
   const rnd = mulberry32(1337);
   const hy = Math.round(h * 0.58);
-  const sunX = cw >= 760 ? Math.round(w * 0.7) : Math.round(w * 0.5);
+  const sunX = cw >= 1024 ? Math.round(w * 0.7) : Math.round(w * 0.5);
   const bg = mk(w, h);
   const g = bg.g;
   vgrad(g, w, 0, hy, [C.ink, C.dusk0, C.violet0, C.magenta0, C.rose]);

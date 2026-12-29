@@ -25,41 +25,78 @@ function pine(g: CanvasRenderingContext2D, x: number, yBase: number, hh: number,
 
 import { BOY_FEET_X, BOY_FEET_Y, BOY_SCALE } from "@/lib/boy";
 
-/** Shared by the scene (cliff) and the DOM overlay (the boy sprite). All css px unless noted. */
-export function homeLayout(cw: number, monBcss: number) {
+export type HomeMode = "wide" | "compact" | "side";
+
+/**
+ * Shared by the scene (cliff) and the DOM overlay (the boy sprite). All css px unless noted.
+ *  - wide:    laptops / tablets (unchanged layout: scrolls if the page is taller than the screen)
+ *  - compact: portrait phones and short screens (everything fits one screen, no scrolling)
+ *  - side:    landscape phones (menu on the right, boy on the cliff at the left)
+ */
+export function homeLayout(cw: number, monBcss: number, vh = 900) {
   const P = pixelSize(cw);
-  const wide = cw >= 760;
   const wArt = Math.ceil(cw / P);
   const monB = Math.round(monBcss / P);
-  const cliffTop = monB + Math.ceil((BOY_FEET_Y * BOY_SCALE + 24) / P); // art px: the boy's feet; clear of the menu
-  const boyX = Math.round(wArt * (wide ? 0.24 : 0.3));
-  const cliffEdge = boyX + Math.ceil(((66 - BOY_FEET_X) * BOY_SCALE + 12) / P);
+  const side = vh < 520 && cw > vh;
+  const compact = !side && (cw < 760 || vh < 620);
+  const mode: HomeMode = side ? "side" : compact ? "compact" : "wide";
+  const wide = mode === "wide";
+
+  let cliffTop: number;
+  let boyX: number;
+  let scale = BOY_SCALE;
+  if (wide) {
+    cliffTop = monB + Math.ceil((BOY_FEET_Y * BOY_SCALE + 24) / P); // art px: the boy's feet; clear of the menu
+    boyX = Math.round(wArt * 0.24);
+  } else {
+    const face = Math.round(Math.min(64, Math.max(26, vh * 0.07))); // css px of cliff face kept visible
+    cliffTop = Math.floor((vh - face) / P);
+    const room = side ? vh - face - 12 : vh - face - monBcss - 8; // css px for the boy
+    scale = room >= BOY_FEET_Y * BOY_SCALE ? 2 : 1;
+    boyX = Math.round(wArt * (side ? 0.2 : 0.3));
+  }
+  const cliffEdge = boyX + Math.ceil(((66 - BOY_FEET_X) * scale + 12) / P);
   return {
-    P, wide, wArt, monB, cliffTop, boyX, cliffEdge,
-    spriteLeft: boyX * P - BOY_FEET_X * BOY_SCALE, // css
-    spriteTop: cliffTop * P - BOY_FEET_Y * BOY_SCALE, // css
+    P, wide, mode, wArt, monB, cliffTop, boyX, cliffEdge, scale,
+    spriteLeft: boyX * P - BOY_FEET_X * scale, // css
+    spriteTop: cliffTop * P - BOY_FEET_Y * scale, // css
   };
 }
 
 /**
  * Neon sunset vista. The monitor (the menu) is DOM; a boy stands on a cliff in
  * front of it looking out at the valley, rim-lit by the sun.
- * params[0] = css px of the monitor's bottom edge.
+ * params[0] = css px of the monitor's bottom edge, params[1] = viewport height.
  */
 export const paintHome: Painter = (w, h, cw, params) => {
   const P = pixelSize(cw);
   const rnd = mulberry32(16);
-  const monB = Math.round((params[0] || 520) / P);
-  const headTop = monB + 9;
-  const hy = Math.round(headTop * 0.82); // horizon
-  const L = homeLayout(cw, params[0] || 520);
+  const L = homeLayout(cw, params[0] || 520, params[1] || 900);
   const wide = L.wide;
-  const sunR = Math.max(14, Math.min(34, Math.round(Math.min(w, hy) * 0.2)));
-  const sunX = wide ? Math.round(w * 0.8) : w - sunR - 4;
+  const monB = L.monB;
+  const cliffTop = L.cliffTop;
+  let hy: number;
+  let sunR: number;
+  let sunX: number;
+  if (wide) {
+    // laptop layout: unchanged
+    hy = Math.round((monB + 9) * 0.82);
+    sunR = Math.max(14, Math.min(34, Math.round(Math.min(w, hy) * 0.2)));
+    sunX = Math.round(w * 0.8);
+  } else if (L.mode === "compact") {
+    // phones: drop the horizon just under the menu so the whole sun shows beneath it
+    sunR = Math.max(12, Math.min(22, Math.round(w * 0.11)));
+    hy = Math.min(monB + Math.round(sunR * 1.9) + 3, cliffTop - 24);
+    sunX = w - sunR - 6;
+  } else {
+    // landscape phones: menu sits on the right, sun over the valley on the left
+    sunR = Math.max(12, Math.min(22, Math.round(h * 0.13)));
+    hy = Math.round(h * 0.52);
+    sunX = Math.round(w * 0.4);
+  }
   const sunY = hy - Math.round(sunR * 0.9);
   const boyX = L.boyX;
   const cliffEdge = L.cliffEdge;
-  const cliffTop = L.cliffTop;
 
   /* ---------------- sky + sun (static) ---------------- */
   const sky = mk(w, h);
@@ -99,10 +136,11 @@ export const paintHome: Painter = (w, h, cw, params) => {
   /* ---------------- front: mountains, valley, forest, cliff ---------------- */
   const fr = mk(w, h);
   const g = fr.g;
+  const ak = wide ? 1 : 0.5; // lower mountains on phones so the sun shows
   const layers = [
-    { fn: peaks(rnd, hy + 3, 34, 0.026), body: C.plum, deep: C.violet1, lit: C.blush },
-    { fn: peaks(rnd, hy + 9, 40, 0.019), body: C.bp2, deep: C.bp1, lit: C.rose },
-    { fn: peaks(rnd, hy + 18, 24, 0.037), body: C.bp1, deep: C.dusk1, lit: C.magenta1 },
+    { fn: peaks(rnd, hy + 3, 34 * ak, 0.026), body: C.plum, deep: C.violet1, lit: C.blush },
+    { fn: peaks(rnd, hy + 9, 40 * ak, 0.019), body: C.bp2, deep: C.bp1, lit: C.rose },
+    { fn: peaks(rnd, hy + 18, 24 * ak, 0.037), body: C.bp1, deep: C.dusk1, lit: C.magenta1 },
   ];
   const floorY = hy + 30;
   layers.forEach((L) => {

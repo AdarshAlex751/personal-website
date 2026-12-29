@@ -9,11 +9,11 @@ export default function DetailPage({ entry, backHref }: { entry: Entry; backHref
   let n = 0;
   const d = () => `${0.15 + 0.1 * n++}s`;
   return (
-    <main className="relative isolate min-h-svh overflow-hidden pb-[360px] md:pb-24">
+    <main className="relative isolate min-h-dvh overflow-hidden pb-[360px] lg:pb-24">
       <SceneCanvas paint={SCENES[entry.scene]} />
       <BackButton href={backHref} />
-      <div className="relative z-10 px-5 pt-24 sm:px-8 sm:pt-28 md:pl-[max(32px,5vw)]">
-        <article className="pixel-box rise max-w-[580px] p-5 sm:p-8" aria-label={entry.title}>
+      <div className="page-top relative z-10 px-4 pt-20 sm:px-8 sm:pt-28 lg:pl-[max(32px,5vw)]">
+        <article className="page-card pixel-box rise max-w-[580px] p-5 sm:p-8" aria-label={entry.title}>
           {entry.org && (
             <p className="font-pixel text-[0.6rem] leading-relaxed text-[#ffc15a]" style={{ textShadow: "2px 2px 0 #0b0618" }}>
               {entry.org.toUpperCase()}
@@ -30,7 +30,7 @@ export default function DetailPage({ entry, backHref }: { entry: Entry; backHref
           </h1>
 
           {entry.paragraphs.map((p) => (
-            <p key={p} className="rise mt-5 text-[1.2rem] leading-relaxed text-[#f3ecff]" style={{ animationDelay: d() }}>
+            <p key={p} className="page-body rise mt-5 text-[1.2rem] leading-relaxed text-[#f3ecff]" style={{ animationDelay: d() }}>
               {p}
             </p>
           ))}
@@ -48,7 +48,7 @@ export default function DetailPage({ entry, backHref }: { entry: Entry; backHref
               <h2 className="font-pixel text-[0.6rem] text-[#6fd8e8]">{entry.bulletsTitle}</h2>
               <ul className="mt-4 space-y-3">
                 {entry.bullets.map((b) => (
-                  <li key={b} className="rise flex gap-3 text-[1.15rem] leading-relaxed text-[#f3ecff]" style={{ animationDelay: d() }}>
+                  <li key={b} className="page-body rise flex gap-3 text-[1.15rem] leading-relaxed text-[#f3ecff]" style={{ animationDelay: d() }}>
                     <span className="pixel-bullet" aria-hidden />
                     <span>{b}</span>
                   </li>

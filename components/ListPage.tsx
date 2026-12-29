@@ -31,10 +31,10 @@ export default function ListPage({
   }, [items]);
 
   return (
-    <main className="relative isolate min-h-svh overflow-hidden pb-16">
+    <main className="relative isolate min-h-dvh overflow-hidden pb-16">
       <SceneCanvas paint={SCENES.town} />
       <BackButton href={backHref} />
-      <div className="relative z-10 mx-auto w-[min(720px,calc(100%-48px))] pt-24 sm:pt-28">
+      <div className="relative z-10 mx-auto page-top w-[min(720px,calc(100%-32px))] pt-20 sm:pt-28">
         <h1 className="font-pixel rise mb-8 text-[clamp(1rem,4vw,1.6rem)] text-[#f8f8f0]" style={{ textShadow: "4px 4px 0 #303038" }}>
           {heading}
         </h1>

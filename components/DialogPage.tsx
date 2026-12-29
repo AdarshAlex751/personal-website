@@ -25,15 +25,15 @@ export default function DialogPage({
   const done = n >= full.length;
 
   return (
-    <main className="relative isolate min-h-svh overflow-hidden pb-16">
+    <main className="relative isolate min-h-dvh overflow-hidden pb-16">
       <SceneCanvas paint={SCENES.town} />
       <BackButton href={backHref} />
-      <div className="relative z-10 mx-auto w-[min(720px,calc(100%-48px))] pt-24 sm:pt-28">
+      <div className="relative z-10 mx-auto page-top w-[min(720px,calc(100%-32px))] pt-20 sm:pt-28">
         <h1 className="font-pixel rise mb-8 text-[clamp(1rem,4vw,1.6rem)] text-[#f8f8f0]" style={{ textShadow: "4px 4px 0 #303038" }}>
           {heading}
         </h1>
         {text && (
-          <div className="fr-box rise p-5 sm:p-7" style={{ animationDelay: "0.15s" }} onClick={() => setN(full.length)}>
+          <div className="page-card fr-box rise p-5 sm:p-7" style={{ animationDelay: "0.15s" }} onClick={() => setN(full.length)}>
             <p className="min-h-[9rem] text-[clamp(1.25rem,3.4vw,1.6rem)] leading-[1.5]" aria-label={full}>
               <span aria-hidden>{full.slice(0, n)}</span>
               {done && <span className="blink ml-2 text-[#d83020]" aria-hidden>▼</span>}
@@ -47,9 +47,9 @@ export default function DialogPage({
                 <li key={l.label} className="border-b-4 border-dotted border-[#98a0c0]/60 last:border-b-0">
                   <a href={l.href} target={l.href.startsWith("mailto") ? undefined : "_blank"} rel="noreferrer" className="fr-item" data-sel={i === 0 ? undefined : undefined}>
                     <span className="cur" aria-hidden />
-                    <span className="flex flex-col gap-1">
+                    <span className="flex min-w-0 flex-col gap-1">
                       <span>{l.label}</span>
-                      <span className="text-[1.15rem] leading-snug text-[#505868]" style={{ fontFamily: '"Times New Roman", Times, serif' }}>
+                      <span className="[overflow-wrap:anywhere] text-[clamp(1rem,4vw,1.15rem)] leading-snug text-[#505868]" style={{ fontFamily: '"Times New Roman", Times, serif' }}>
                         {l.href.replace(/^mailto:/, "").replace(/^https?:\/\//, "")}
                       </span>
                     </span>
