@@ -1,26 +1,251 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --ink: #0b0618;
+  --night: #120a2a;
+  --white: #f3ecff;
+  --magenta: #a8329e;
+  --rose: #ee6aa8;
+  --lamp: #ff8a3a;
+  --lamp-hi: #ffc15a;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: "Times New Roman", Times, serif;
+  --font-pixel: var(--font-press);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html {
+  background: var(--ink);
+}
+body {
+  background: var(--ink);
+  color: var(--white);
+  font-family: "Times New Roman", Times, serif;
+  font-size: 18px;
+}
+
+/* ---------- pixel UI kit (shared across every page) ---------- */
+
+/* Notched pixel border: four offset shadows leave the corners cut. */
+.pixel-box {
+  --b: var(--magenta);
+  --px: 4px;
+  position: relative;
+  background: rgba(12, 6, 30, 0.86);
+  box-shadow:
+    0 calc(var(--px) * -1) 0 0 var(--b),
+    0 var(--px) 0 0 var(--b),
+    calc(var(--px) * -1) 0 0 0 var(--b),
+    var(--px) 0 0 0 var(--b),
+    inset 0 0 0 var(--px) rgba(42, 20, 88, 0.9),
+    0 calc(var(--px) * 3) 0 calc(var(--px) * -1) rgba(0, 0, 0, 0.45);
+  transition: box-shadow 0.18s steps(3), --b 0.18s steps(3);
+}
+.pixel-box[data-lit="true"] {
+  --b: var(--lamp);
+  box-shadow:
+    0 calc(var(--px) * -1) 0 0 var(--b),
+    0 var(--px) 0 0 var(--b),
+    calc(var(--px) * -1) 0 0 0 var(--b),
+    var(--px) 0 0 0 var(--b),
+    inset 0 0 0 var(--px) rgba(90, 36, 28, 0.9),
+    inset calc(var(--px) * 2) 0 0 0 rgba(255, 138, 58, 0.22),
+    0 calc(var(--px) * 3) 0 calc(var(--px) * -1) rgba(0, 0, 0, 0.45);
+}
+.pixel-box:focus-visible {
+  outline: 4px dashed var(--lamp-hi);
+  outline-offset: 10px;
+}
+
+.pixel-chip {
+  --px: 2px;
+  display: inline-block;
+  padding: 6px 10px;
+  background: #1c1040;
+  color: var(--white);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow:
+    0 -2px 0 0 #7a2a9a,
+    0 2px 0 0 #7a2a9a,
+    -2px 0 0 0 #7a2a9a,
+    2px 0 0 0 #7a2a9a;
+}
+
+.pixel-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: var(--white);
+  color: var(--ink);
+  font-family: var(--font-press), monospace;
+  font-size: 0.65rem;
+  line-height: 1.4;
+  box-shadow:
+    0 -4px 0 0 var(--ink),
+    0 4px 0 0 var(--ink),
+    -4px 0 0 0 var(--ink),
+    4px 0 0 0 var(--ink),
+    4px 8px 0 0 var(--magenta);
+  transition: transform 0.12s steps(2), background 0.12s steps(2);
+}
+.pixel-btn:hover,
+.pixel-btn:focus-visible {
+  background: var(--lamp-hi);
+  transform: translate(-2px, -2px);
+  outline: none;
+}
+
+.pixel-bullet {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-top: 0.55em;
+  background: var(--lamp);
+  box-shadow: 2px 2px 0 0 #7a2a9a;
+}
+
+/* ---------- motion (stepped, like sprites) ---------- */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.rise {
+  opacity: 0;
+  animation: rise 0.5s steps(5) forwards;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+.blink {
+  animation: blink 1s steps(1) infinite;
+}
+@keyframes node-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 138, 58, 0); }
+  50% { box-shadow: 0 0 0 6px rgba(255, 138, 58, 0.35); }
+}
+.node {
+  animation: node-pulse 1.6s steps(2) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .rise {
+    opacity: 1;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ---------- FireRed-style text boxes + menus ---------- */
+.fr-box {
+  position: relative;
+  background: #f8f8f0;
+  color: #303038;
+  box-shadow:
+    0 -4px 0 0 #303038,
+    0 4px 0 0 #303038,
+    -4px 0 0 0 #303038,
+    4px 0 0 0 #303038,
+    inset 0 0 0 4px #f8f8f0,
+    inset 0 0 0 8px #98a0c0,
+    0 12px 0 -4px rgba(0, 0, 0, 0.35);
+}
+.fr-item {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  text-align: left;
+  font-family: var(--font-press), monospace;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: #303038;
+  cursor: pointer;
+}
+.fr-item .cur {
+  width: 14px;
+  color: #d83020;
+  visibility: hidden;
+}
+.fr-item[data-sel="true"] .cur {
+  visibility: visible;
+}
+.fr-item[data-sel="true"] .cur::before {
+  content: "▶";
+}
+.fr-item:focus-visible {
+  outline: none;
+}
+
+/* CRT screen for the home menu */
+.crt {
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.28) 0 2px, transparent 2px 4px),
+    radial-gradient(ellipse at 50% 30%, #2a1408 0%, #0d0612 80%);
+  box-shadow:
+    0 -6px 0 0 #46233a,
+    0 6px 0 0 #46233a,
+    -6px 0 0 0 #46233a,
+    6px 0 0 0 #46233a,
+    inset 0 0 0 4px #ff8a3a,
+    inset 0 0 0 8px #0b0618,
+    0 0 0 10px #1a0d1c,
+    0 24px 0 -2px rgba(0, 0, 0, 0.5);
+}
+.crt-item {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 16px;
+  font-family: var(--font-press), monospace;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: #f3ecff;
+  text-align: left;
+  cursor: pointer;
+}
+.crt-item .cur {
+  width: 16px;
+  color: #ffc15a;
+  visibility: hidden;
+}
+.crt-item[data-sel="true"] {
+  background: rgba(255, 138, 58, 0.18);
+  color: #ffc15a;
+  box-shadow: inset 4px 0 0 0 #ff8a3a;
+}
+.crt-item[data-sel="true"] .cur {
+  visibility: visible;
+  animation: blink 0.9s steps(1) infinite;
+}
+.crt-item .cur::before {
+  content: "▶";
+}
+.crt-item:focus-visible {
+  outline: none;
+}
+.fr-item:hover .cur,
+.fr-item:focus-visible .cur {
+  visibility: visible;
+}
+.fr-item:hover .cur::before,
+.fr-item:focus-visible .cur::before {
+  content: "▶";
 }
